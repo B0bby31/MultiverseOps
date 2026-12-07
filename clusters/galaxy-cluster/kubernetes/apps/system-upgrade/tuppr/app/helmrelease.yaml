@@ -21,5 +21,11 @@ spec:
     kind: OCIRepository
     name: tuppr
   interval: 30m
+
+  # CRDs need to be updated
+  install:
+    crds: CreateReplace
+  upgrade:
+    crds: CreateReplace
   values:
     replicaCount: 2
