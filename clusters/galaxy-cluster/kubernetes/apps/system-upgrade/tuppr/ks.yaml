@@ -53,4 +53,4 @@ spec:
       # renovate: depName=ghcr.io/siderolabs/installer datasource=docker
       TALOS_VERSION: v1.14.7
       # renovate: depName=ghcr.io/siderolabs/kubelet datasource=docker
-      KUBERNETES_VERSION: v1.35.11
+      KUBERNETES_VERSION: v1.36.7
