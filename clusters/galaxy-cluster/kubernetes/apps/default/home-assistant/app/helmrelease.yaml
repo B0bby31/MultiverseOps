@@ -49,13 +49,6 @@ spec:
             command: ["/bin/sh", "-c"]
             args:
               - /bin/sh /mnt/init/init.sh
-
-          init-hacs:
-            enabled: true
-            image:
-              repository: bash
-              tag: "latest"
-            command: ["bash", "-c", "cd /config && wget -O - https://get.hacs.xyz | bash -"]
         
           init-route:
             image:
