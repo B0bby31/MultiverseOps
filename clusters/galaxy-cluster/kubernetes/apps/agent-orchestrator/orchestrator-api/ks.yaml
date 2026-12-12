@@ -12,7 +12,7 @@ spec:
   path: ./clusters/galaxy-cluster/kubernetes/apps/agent-orchestrator/orchestrator-api/app
   prune: true
   dependsOn:                                                                                                                                           
-    - name: sandbox                                                                       
+    - name: agent-sandbox                                                              
       namespace: agent-sandbox-system        
   sourceRef:
     kind: GitRepository
