@@ -1,0 +1,20 @@
+---
+apiVersion: v1                                                                                                                                         
+kind: Namespace                                                                                                                                        
+metadata:                                                                                                                                              
+  name: agent-orchestrator                                                                                                                             
+  labels:                                                                                                                                              
+    # Enforce Kubernetes Restricted Pod Security Standards                                                                                             
+    # Pin enforce-version to your cluster minor version (e.g. v1.32) so upgrades                                                                       
+    # don't unexpectedly break pods, while keeping audit/warn on latest.                                                                               
+    pod-security.kubernetes.io/enforce: restricted                                                                                                     
+    pod-security.kubernetes.io/enforce-version: latest                                                                                                 
+    pod-security.kubernetes.io/audit: restricted                                                                                                       
+    pod-security.kubernetes.io/audit-version: latest                                                                                                   
+    pod-security.kubernetes.io/warn: restricted                                                                                                        
+    pod-security.kubernetes.io/warn-version: latest                                                                                                    
+    # Explicit tier label for cross-namespace NetworkPolicies                                                                                          
+    agent-sandbox.io/tier: control-plane                                                                                                               
+  annotations:                                                                                                                                         
+    # Optional: prevent accidental Flux prune from deleting agy-oauth-bundle                                                                           
+    kustomize.toolkit.fluxcd.io/prune: disabled  
