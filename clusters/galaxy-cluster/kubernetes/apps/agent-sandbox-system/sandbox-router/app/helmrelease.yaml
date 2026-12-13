@@ -104,10 +104,6 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: "agent-orchestrator"
-          # Optional: narrow further to specific caller pods:
-          podSelector:
-            matchLabels:
-              app: orchestrator-api
       # Keep a specific namespace selector rather than [] (in K8s NetworkPolicy, `from: []` allows ALL sources)
       metricsIngressFrom:
         - namespaceSelector:
