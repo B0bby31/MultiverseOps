@@ -51,7 +51,7 @@ spec:
             image:                                                                                                                                     
               repository: ghcr.io/b0bby31/k8s-sandbox-antigravity-orchestration/orchestrator                                                           
               # Prefer pinning to a semver or sha-<commit> tag once published                                                                          
-              tag: latest                                                                                                                              
+              tag: sha-ae93509                                                                                                                            
             env:                                                                                                                                       
               ORCHESTRATOR_NAMESPACE: agent-orchestrator                                                                                               
               SANDBOX_NAMESPACE: agent-sandboxes                                                                                                       
@@ -62,7 +62,7 @@ spec:
               SANDBOX_MCP_PORT: "8000"                                                                                                                 
               SANDBOX_MCP_PATH: /mcp                                                                                                                   
               SANDBOX_API_VERSION: v1beta1                                                                                                             
-              BRAIN_IMAGE: ghcr.io/b0bby31/k8s-sandbox-antigravity-orchestration/agy-brain:latest                                                      
+              BRAIN_IMAGE: ghcr.io/b0bby31/k8s-sandbox-antigravity-orchestration/agy-brain:sha-ae93509                                                   
               OAUTH_SECRET_NAME: agy-oauth-bundle                                                                                                      
               LOG_LEVEL: INFO                                                                                                                          
             probes:                                                                                                                                    
