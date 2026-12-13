@@ -62,7 +62,7 @@ spec:
               SANDBOX_MCP_PORT: "8000"                                                                                                                 
               SANDBOX_MCP_PATH: /mcp                                                                                                                   
               SANDBOX_API_VERSION: v1beta1                                                                                                             
-              BRAIN_IMAGE: ghcr.io/b0bby31/k8s-sandbox-antigravity-orchestration/agy-brain:sha-ae93509                                                   
+              BRAIN_IMAGE: ghcr.io/b0bby31/k8s-sandbox-antigravity-orchestration/agy-brain:sha-8fd3c5d                                                
               OAUTH_SECRET_NAME: agy-oauth-bundle                                                                                                      
               LOG_LEVEL: INFO                                                                                                                          
             probes:                                                                                                                                    
