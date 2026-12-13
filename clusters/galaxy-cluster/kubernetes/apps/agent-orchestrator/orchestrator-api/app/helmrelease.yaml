@@ -106,9 +106,29 @@ spec:
           http:                                                                                                                                        
             port: 8080                                                                                                                                 
                                                                                                                                                         
-    persistence:                                                                                                                                       
-      tmp:                                                                                                                                             
-        type: emptyDir                                                                                                                                 
-        sizeLimit: 64Mi                                                                                                                                
-        globalMounts:                                                                                                                                  
-          - path: /tmp 
+    serviceAccount:
+      orchestrator:
+        forceRename: orchestrator-api
+    rbac:
+      roles:
+        orchestrator:
+          enabled: true
+          type: Role
+          rules:
+            - apiGroups: ["agents.x-k8s.io"]
+              resources: ["sandboxes"]
+              verbs: ["create", "get", "list", "watch", "delete"]
+            - apiGroups: [""]
+              resources: ["configmaps"]
+              verbs: ["create", "get", "delete"]
+            - apiGroups: [""]
+              resources: ["pods", "pods/log"]
+              verbs: ["get", "list", "watch"]
+      bindings:
+        orchestrator:
+          enabled: true
+          type: RoleBinding
+          roleRef:
+            identifier: orchestrator
+          subjects:
+            - identifier: orchestrator

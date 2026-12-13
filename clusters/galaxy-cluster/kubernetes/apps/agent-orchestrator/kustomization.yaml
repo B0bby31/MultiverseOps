@@ -3,6 +3,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./orchestrator-api/ks.yaml
+  - ./agent-sanboxes/kustomization.yaml
   - ./namespace.yaml
   - ./limitrange.yaml
   - ./resourcequota.yaml

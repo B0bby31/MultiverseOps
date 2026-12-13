@@ -1,0 +1,118 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: sandbox-router
+spec:
+  interval: 30m
+  timeout: 15m
+  chart:
+    spec:
+      chart: sandbox-router
+      version: &version v1.0.14
+      sourceRef:
+        kind: HelmRepository
+        name: charts-plutode
+        namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    # Leave empty to deploy into the Helm release namespace (e.g. agent-sandbox-system)
+    namespace:
+      name: ""
+
+    image:
+      repository: registry.k8s.io/agent-sandbox/sandbox-router-go
+      tag: *version
+      pullPolicy: IfNotPresent
+
+    # Multi-node HA baseline
+    replicaCount: 2
+
+    router:
+      clusterDomain: cluster.local
+      proxyTimeout: 180s
+      upstreamMaxRetries: 3
+      cacheEnabled: true
+      # Scopes both the Pod-IP informer and RBAC (Role instead of ClusterRole) to one namespace
+      cacheNamespace: ""
+      # Optional flags (uncomment only if needed):
+      # accessLog: true
+      # maxRequestBodyBytes: 0
+      # pathRoutingPrefix: ""
+      extraArgs: []
+
+    # Internal-only: rely on NetworkPolicy below to restrict who can reach :8080
+    authz:
+      mode: allow-all
+
+    # Cluster-internal HTTP on :8080 only
+    tls:
+      enabled: false
+      metricsSecureServing: false
+
+    # Set to {} if you don't use annotation-based Prometheus scraping
+    podAnnotations: {}
+
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        cpu: "2"
+        memory: 1Gi
+
+    # Hardened container defaults (non-root, read-only rootfs, drop ALL caps)
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
+      capabilities:
+        drop: ["ALL"]
+      seccompProfile:
+        type: RuntimeDefault
+
+    # Soft-spreads pods across zones and nodes (ScheduleAnyway)
+    topologySpread:
+      enabled: true
+
+    terminationGracePeriodSeconds: 45
+
+    service:
+      name: sandbox-router-svc
+      type: ClusterIP
+
+    # Renders the namespaced Role/RoleBinding in router.cacheNamespace for the Pod-IP cache
+    rbac:
+      create: true
+
+    pdb:
+      enabled: true
+      minAvailable: 1
+
+    networkPolicy:
+      enabled: true
+      # Restrict :8080 ingress strictly to your caller/SDK namespace (critical with allow-all)
+      proxyIngressFrom:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: "agent-orchestrator"
+          # Optional: narrow further to specific caller pods:
+          podSelector:
+            matchLabels:
+              app: orchestrator-api
+      # Keep a specific namespace selector rather than [] (in K8s NetworkPolicy, `from: []` allows ALL sources)
+      metricsIngressFrom:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      # Empty allows egress to TCP 443/6443 anywhere (needed for the K8s API server Pod-IP cache).
+      # Optionally lock down to control-plane IPs (+ `kubernetes` Service ClusterIP on Cilium/pre-DNAT CNIs).
+      apiServerCIDRs: []
