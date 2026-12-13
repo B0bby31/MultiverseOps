@@ -51,7 +51,7 @@ spec:
             image:                                                                                                                                     
               repository: ghcr.io/b0bby31/k8s-sandbox-antigravity-orchestration/orchestrator                                                           
               # Prefer pinning to a semver or sha-<commit> tag once published                                                                          
-              tag: sha-ae93509                                                                                                                            
+              tag: sha-8fd3c5d                                                                                                                          
             env:                                                                                                                                       
               ORCHESTRATOR_NAMESPACE: agent-orchestrator                                                                                               
               SANDBOX_NAMESPACE: agent-sandboxes                                                                                                       
