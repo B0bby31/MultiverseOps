@@ -41,7 +41,7 @@ spec:
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  path: ./clusters/galaxy-cluster/kubernetes/apps/default/tars-orchestrator/database
+  path: ./clusters/galaxy-cluster/kubernetes/apps/agent-orchestrator/tars-orchestrator/database
   prune: true
   sourceRef:
     kind: GitRepository
