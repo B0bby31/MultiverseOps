@@ -3,7 +3,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2                                                                                                                  
 kind: HelmRelease                                                                                                                                      
 metadata:                                                                                                                                              
-  name: orchestrator-api                                                                                                                               
+  name: tars-orchestrator                                                                                                                              
 spec:                                                                                                                                                  
   interval: 30m                                                                                                                                        
   timeout: 15m                                                                                                                                         
@@ -20,24 +20,7 @@ spec:
     remediation:                                                                                                                                       
       strategy: rollback                                                                                                                               
       retries: 3                                                                                                                                       
-  values:                                                                                                                                              
-    defaultPodOptions:                                                                                                                                 
-      # Required: app-template defaults this to false, but orchestrator needs                                                                          
-      # its SA token to call the Kubernetes API (Sandboxes, ConfigMaps, SandboxClaims)                                                                 
-      automountServiceAccountToken: true                                                                                                               
-      enableServiceLinks: false                                                                                                                        
-      securityContext:                                                                                                                                 
-        runAsNonRoot: true                                                                                                                             
-        runAsUser: 65532                                                                                                                               
-        runAsGroup: 65532                                                                                                                              
-        fsGroup: 65532                                                                                                                                 
-        fsGroupChangePolicy: OnRootMismatch                                                                                                            
-        seccompProfile:                                                                                                                                
-          type: RuntimeDefault                                                                                                                         
-      # Uncomment only if your GHCR packages are kept private                                                                                          
-      # imagePullSecrets:                                                                                                                              
-      #   - name: ghcr-pull-secret                                                                                                                     
-                                                                                                                                                        
+  values:                                                                                                                                                                                                                                                                                                                                                                                                              
     controllers:                                                                                                                                       
       orchestrator:                                                                                                                                    
         replicas: 1                                                                                                                                    
@@ -45,26 +28,30 @@ spec:
         serviceAccount:                                                                                                                                
           # References the ServiceAccount created in rbac.yaml so the exact SA name                                                                    
           # is guaranteed to match your RoleBindings in both namespaces                                                                                
-          name: orchestrator-api                                                                                                                       
+          name: orchestrator-api  
+        pod:
+          automountServiceAccountToken: true
+          labels:
+            app.kubernetes.io/name: tars-orchestrator
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault                                                                                                                     
         containers:                                                                                                                                    
           app:                                                                                                                                         
             image:                                                                                                                                     
-              repository: ghcr.io/b0bby31/k8s-sandbox-antigravity-orchestration/orchestrator                                                           
-              # Prefer pinning to a semver or sha-<commit> tag once published                                                                          
-              tag: sha-f439198                                                                                                                       
+              repository: ghcr.io/b0bby31/tars/tars-orchestrator                                                                                                                                 
+              tag: ${TARS_IMAGE_TAG}                                                                                                                    
             env:                                                                                                                                       
-              ORCHESTRATOR_NAMESPACE: agent-orchestrator                                                                                               
-              SANDBOX_NAMESPACE: agent-sandboxes                                                                                                       
-              SANDBOX_WARMPOOL: agy-cluster-dev-pool                                                                                                   
-              # Verify the exact service name/namespace with: kubectl get svc -A | grep router                                                         
-              # (upstream agent-sandbox often names this sandbox-router-svc)                                                                           
-              SANDBOX_ROUTER_URL: http://sandbox-router-svc.agent-sandbox-system.svc.cluster.local:8080                                                
-              SANDBOX_MCP_PORT: "8000"                                                                                                                 
-              SANDBOX_MCP_PATH: /mcp                                                                                                                   
-              SANDBOX_API_VERSION: v1beta1                                                                                                             
-              BRAIN_IMAGE: ghcr.io/b0bby31/k8s-sandbox-antigravity-orchestration/agy-brain:sha-f439198                                              
-              OAUTH_SECRET_NAME: agy-oauth-bundle                                                                                                      
-              LOG_LEVEL: INFO                                                                                                                          
+              ORCHESTRATOR_NAMESPACE: agent-orchestrator
+              SANDBOX_NAMESPACE: agent-sandboxes
+              SANDBOX_WARMPOOL: agy-cluster-dev-pool
+              SANDBOX_ROUTER_URL: http://sandbox-router-svc.agent-sandbox-system.svc.cluster.local:8080 
+              BRAIN_IMAGE: ghcr.io/b0bby31/tars/agy-brain:${TARS_IMAGE_TAG}
+              OAUTH_SECRET_NAME: agy-oauth-bundle                                                                                                                         
             probes:                                                                                                                                    
               liveness:                                                                                                                                
                 enabled: true                                                                                                                          
@@ -115,14 +102,17 @@ spec:
           enabled: true
           type: Role
           rules:
-            - apiGroups: ["agents.x-k8s.io"]
-              resources: ["sandboxes"]
+            - apiGroups: ["batch"]
+              resources: ["jobs"]
               verbs: ["create", "get", "list", "watch", "delete"]
             - apiGroups: [""]
               resources: ["configmaps"]
               verbs: ["create", "get", "delete"]
             - apiGroups: [""]
               resources: ["pods", "pods/log"]
+              verbs: ["get", "list", "watch"]
+            - apiGroups: ["tars.io"]
+              resources: ["agentprofiles", "skillpacks"]
               verbs: ["get", "list", "watch"]
       bindings:
         orchestrator:

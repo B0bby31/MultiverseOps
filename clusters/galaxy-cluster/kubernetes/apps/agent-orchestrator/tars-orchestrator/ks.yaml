@@ -26,3 +26,5 @@ spec:
     substituteFrom:
       - name: cluster-secrets
         kind: Secret
+    substitute:
+      TARS_IMAGE_TAG: sha-bf7a9c5
