@@ -51,7 +51,12 @@ spec:
               SANDBOX_WARMPOOL: agy-cluster-dev-pool
               SANDBOX_ROUTER_URL: http://sandbox-router-svc.agent-sandbox-system.svc.cluster.local:8080 
               BRAIN_IMAGE: ghcr.io/b0bby31/tars/agy-brain:${TARS_IMAGE_TAG}
-              OAUTH_SECRET_NAME: agy-oauth-bundle                                                                                                                         
+              OAUTH_SECRET_NAME: agy-oauth-bundle       
+              MAX_CONCURRENT_TASKS: "4"
+              LOG_RETENTION_DAYS: "30"
+            envFrom:
+              - secretRef:
+                  name: tars-orchestrator-secrets                                                                                                                  
             probes:                                                                                                                                    
               liveness:                                                                                                                                
                 enabled: true                                                                                                                          
@@ -108,6 +113,9 @@ spec:
             - apiGroups: [""]
               resources: ["configmaps"]
               verbs: ["create", "get", "delete"]
+            - apiGroups: ["batch"]
+              resources: ["jobs/finalizers"]
+              verbs: ["update"]
             - apiGroups: [""]
               resources: ["pods", "pods/log"]
               verbs: ["get", "list", "watch"]
