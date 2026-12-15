@@ -15,7 +15,9 @@ spec:
     - name: agent-sandbox                                                              
       namespace: agent-sandbox-system   
     - name: tars-database
-      namespace: database     
+      namespace: database 
+    - name: tars-crds
+      namespace: agent-orchestrator 
   sourceRef:
     kind: GitRepository
     name: flux-system
@@ -29,7 +31,7 @@ spec:
       - name: cluster-secrets
         kind: Secret
     substitute:
-      TARS_IMAGE_TAG: sha-626b66e
+      TARS_IMAGE_TAG: sha-be323ee
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
@@ -49,6 +51,27 @@ spec:
     namespace: flux-system
   dependsOn:
     - name: local-database
+  wait: true
+  interval: 30m
+  retryInterval: 1m
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app tars-crds
+  namespace: &namespace agent-orchestrator
+spec:
+  targetNamespace: *namespace
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  path: ./clusters/galaxy-cluster/kubernetes/apps/agent-orchestrator/tars-orchestrator/crds
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
   wait: true
   interval: 30m
   retryInterval: 1m

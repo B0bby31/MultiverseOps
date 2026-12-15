@@ -47,6 +47,8 @@ spec:
               tag: ${TARS_IMAGE_TAG}                                                                                                                    
             env:                                                                                                                                       
               ORCHESTRATOR_NAMESPACE: agent-orchestrator
+              ORCHESTRATOR_URL: http://tars-orchestrator.agent-orchestrator.svc.cluster.local:8080
+              MAX_CONCURRENT_ORCHESTRATORS: "2"
               SANDBOX_NAMESPACE: agent-sandboxes
               SANDBOX_WARMPOOL: agy-cluster-dev-pool
               SANDBOX_ROUTER_URL: http://sandbox-router-svc.agent-sandbox-system.svc.cluster.local:8080 
@@ -92,7 +94,7 @@ spec:
                 drop: ["ALL"]                                                                                                                          
                                                                                                                                                         
     service:                                                                                                                                           
-      orchestrator:                                                                                                                                    
+      tars-orchestrator:                                                                                                                                    
         controller: orchestrator                                                                                                                       
         ports:                                                                                                                                         
           http:                                                                                                                                        
@@ -116,6 +118,9 @@ spec:
             - apiGroups: ["batch"]
               resources: ["jobs/finalizers"]
               verbs: ["update"]
+            - apiGroups: [""]
+              resources: ["secrets"]
+              verbs: ["create", "delete"]
             - apiGroups: [""]
               resources: ["pods", "pods/log"]
               verbs: ["get", "list", "watch"]
