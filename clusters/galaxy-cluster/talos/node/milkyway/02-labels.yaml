@@ -1,0 +1,5 @@
+machine:
+  nodeLabels:
+    intel.feature.node.kubernetes.io/gpu: "true"
+    hardware.plutode.com/display: "lcd"
+    hardware.plutode.com/rgb: "true"

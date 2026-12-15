@@ -1,0 +1,34 @@
+---
+clusterName: galaxy-cluster
+clusterEndpoint: https://192.168.31.31:6443
+
+# renovate: datasource=docker depName=ghcr.io/siderolabs/installer
+talosVersion: v1.12.0
+
+# renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
+kubernetesVersion: v1.35.0
+
+secretsPath: secrets.yaml
+patchesDir: .
+
+nodes:
+  - host: andromeda
+    ip: 192.168.31.32
+    role: control-plane
+    schematicId: "@schematics/intel-gpu.yaml"
+    data:
+      installDisk: /dev/nvme1n1
+
+  - host: milkyway
+    ip: 192.168.31.33
+    role: control-plane
+    schematicId: "@schematics/intel-gpu.yaml"
+    data:
+      installDisk: /dev/nvme0n1
+
+  - host: triangulum
+    ip: 192.168.31.34
+    role: control-plane
+    schematicId: "@schematics/vm-qemu.yaml"
+    data:
+      installDisk: /dev/vda
