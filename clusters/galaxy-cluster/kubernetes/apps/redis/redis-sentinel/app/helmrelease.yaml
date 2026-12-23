@@ -34,8 +34,8 @@ spec:
       redisReplicationName: "local-redis"
       redisReplicationPassword:
         secretKeyRef:
-          name: redis-secrets
-          key: password
+          secretName: redis-secrets
+          secretKey: password
       # IMPORTANT (Kubernetes): pod IPs change after deletion/recreate; hostnames are stable.
       # Without this, Sentinel can keep monitoring a dead IP and "fail over" to the wrong target.
       resolveHostnames: "yes"
