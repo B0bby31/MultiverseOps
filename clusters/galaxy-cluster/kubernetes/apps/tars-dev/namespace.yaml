@@ -1,0 +1,17 @@
+---
+apiVersion: v1                                                                                                                                         
+kind: Namespace                                                                                                                                        
+metadata:                                                                                                                                              
+  name: tars-dev                                                                                                                           
+  labels:                                                                                                                                                                                                                          
+    pod-security.kubernetes.io/enforce: restricted                                                                                                     
+    pod-security.kubernetes.io/enforce-version: v1.36                                                                                               
+    pod-security.kubernetes.io/audit: restricted                                                                                                       
+    pod-security.kubernetes.io/audit-version: latest                                                                                                   
+    pod-security.kubernetes.io/warn: restricted                                                                                                        
+    pod-security.kubernetes.io/warn-version: latest                                                                                                    
+    # Explicit tier label for cross-namespace NetworkPolicies                                                                                          
+    agent-sandbox.io/tier: control-plane                                                                                                               
+  annotations:                                                                                                                                         
+    # Optional: prevent accidental Flux prune from deleting agy-oauth-bundle                                                                           
+    kustomize.toolkit.fluxcd.io/prune: disabled  
