@@ -83,6 +83,11 @@ spec:
       runtimeClassName: ""
       nodeSelector: null
       tolerations: null
+      # agent-sandbox's default policy blocks private addresses and forces
+      # public DNS, so sandboxes cannot find the orchestrator. This writes
+      # one that allows cluster DNS, the orchestrator and the internet on 443.
+      networkPolicy:
+        managed: true
       # Only the agy pool: template and warm pool "tars-session-agy"
       poolDefaults:
         enabled: false
