@@ -21,6 +21,7 @@ customDNS:
   customTTL: 1h
   mapping:
     lldap.de.plutode.com: 192.168.67.12
+    tars-dev.de.plutode.com: 192.168.67.12
     grafana.de.plutode.com: 192.168.67.12
     alertmanager.de.plutode.com: 192.168.67.12
     prometheus.de.plutode.com: 192.168.67.12
