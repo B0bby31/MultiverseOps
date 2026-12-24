@@ -53,6 +53,7 @@ spec:
         annotations:
           kubernetes.io/tls-acme: "true"
           cert-manager.io/cluster-issuer: letsencrypt-prod
+          traefik.ingress.kubernetes.io/router.middlewares: tars-dev-tars-cors@kubernetescrd
         hosts: 
          - host: tars-dev.${SECRET_DOMAIN}
            paths: ["/"]

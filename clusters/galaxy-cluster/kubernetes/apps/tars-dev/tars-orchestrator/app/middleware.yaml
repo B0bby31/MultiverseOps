@@ -1,0 +1,14 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: tars-cors
+  namespace: tars-dev
+spec:
+  headers:
+    accessControlAllowOriginList:
+      - tauri://localhost
+    accessControlAllowMethods: [GET, POST, OPTIONS]
+    accessControlAllowHeaders: [Authorization, Content-Type, Idempotency-Key, Last-Event-ID]
+    accessControlMaxAge: 600
+    addVaryHeader: true
