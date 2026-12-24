@@ -78,5 +78,26 @@ spec:
     sandboxes:
       namespace: tars-dev-sandboxes
       createNamespace: false
+      # No Kata or dedicated node pool on this cluster
+      runtimeClassName: ""
+      nodeSelector: null
+      tolerations: null
+      # Only the agy pool: template and warm pool "tars-session-agy"
       poolDefaults:
         enabled: false
+      pools:
+        agy:
+          enabled: true
+          replicas: 1
+      agy:
+        # In tars-dev-sandboxes, key oauth-seed.tar.gz
+        oauthSecret: agy-oauth-bundle
+
+    # The chart's "agy" profile comes with the pool. "default" is what a
+    # session gets when it names no profile, so point it at agy too and
+    # drop its Claude-only settings.
+    profiles:
+      default:
+        pool: agy
+        spec:
+          brain: null
