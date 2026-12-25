@@ -37,10 +37,10 @@ spec:
       distributed:
         enabled: true
 
-    # 3 pods x 2 drives = 6 drives total across andromeda, milkyway, triangulum.
-    # Survives 1 full node offline; PVCs are thin-provisioned on openebs-hostpath.
+    # 3 pods x 1 drive = 3 drives total across andromeda, milkyway, triangulum
+    # (EC:1, ~200 GiB usable, 1 distinct physical disk per pod; survives 1 full node offline).
     replicaCount: 3
-    drivesPerNode: 2
+    drivesPerNode: 1
 
     # Required when secret.existingSecret is set (chart disables autoInject
     # by default because it cannot inspect overrides inside an external Secret).
@@ -58,7 +58,7 @@ spec:
 
     storageclass:
       name: openebs-hostpath
-      dataStorageSize: 50Gi
+      dataStorageSize: 100Gi
 
     affinity:
       podAntiAffinity:
