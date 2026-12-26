@@ -1,0 +1,56 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: spegel
+spec:
+  interval: 10m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: 0.8.3
+  url: oci://ghcr.io/spegel-org/helm-charts/spegel
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: spegel
+spec:
+  interval: 30m
+  timeout: 5m
+  chartRef:
+    kind: OCIRepository
+    name: spegel
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    spegel:
+      # Talos stores containerd registry host configs here (not /etc/containerd/certs.d).
+      # Note: discard_unpacked_layers = false is already set in talos/patches/global/files.yaml.
+      containerdRegistryConfigPath: /etc/cri/conf.d/hosts
+      # Empty mirrors all registries via _default/hosts.toml (including registry.de.plutode.com).
+      mirroredRegistries: []
+      # Keep mutable :latest tags resolved upstream while sharing all content blobs peer-to-peer.
+      registryFilters:
+        - ".*:latest$"
+    service:
+      registry:
+        nodePort: 30020
+    serviceMonitor:
+      enabled: true
+    livenessProbe:
+      enabled: true
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
