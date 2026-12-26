@@ -50,6 +50,38 @@ spec:
     secret:
       existingSecret: rustfs-secrets
 
+    # Declarative Authelia OIDC Console login. RUSTFS_IDENTITY_OPENID_CLIENT_SECRET
+    # comes from rustfs-secrets via envFrom.
+    extraEnv:
+      - name: RUSTFS_BROWSER_REDIRECT_URL
+        value: "https://s3-console.${SECRET_DOMAIN}"
+      - name: RUSTFS_OUTBOUND_ALLOW_ORIGINS
+        value: "https://auth.${SECRET_DOMAIN}"
+      - name: RUSTFS_IDENTITY_OPENID_ENABLE
+        value: "on"
+      - name: RUSTFS_IDENTITY_OPENID_CONFIG_URL
+        value: "https://auth.${SECRET_DOMAIN}"
+      - name: RUSTFS_IDENTITY_OPENID_CLIENT_ID
+        value: "rustfs-console"
+      - name: RUSTFS_IDENTITY_OPENID_SCOPES
+        value: "openid,profile,email,groups"
+      - name: RUSTFS_IDENTITY_OPENID_REDIRECT_URI
+        value: "https://s3-console.${SECRET_DOMAIN}/rustfs/admin/v3/oidc/callback/default"
+      - name: RUSTFS_IDENTITY_OPENID_REDIRECT_URI_DYNAMIC
+        value: "off"
+      - name: RUSTFS_IDENTITY_OPENID_DISPLAY_NAME
+        value: "Authelia"
+      - name: RUSTFS_IDENTITY_OPENID_GROUPS_CLAIM
+        value: "groups"
+      - name: RUSTFS_IDENTITY_OPENID_ALLOWED_GROUPS
+        value: "pluto_admin"
+      - name: RUSTFS_IDENTITY_OPENID_ROLE_POLICY
+        value: "consoleAdmin"
+      - name: RUSTFS_IDENTITY_OPENID_EMAIL_CLAIM
+        value: "email"
+      - name: RUSTFS_IDENTITY_OPENID_USERNAME_CLAIM
+        value: "preferred_username"
+
     config:
       rustfs:
         # Empty sends logs to stdout and avoids creating extra log PVCs.
@@ -109,3 +141,19 @@ spec:
         certManager:
           # Suppresses the chart's dummy rustfs-tls Secret so cert-manager owns it.
           enabled: true
+  # RustFS chart lacks a hostAliases value; inject it so pods resolve
+  # auth.${SECRET_DOMAIN} to traefik-internal inside the cluster (matching
+  # mealie and split-pro).
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: StatefulSet
+              name: rustfs
+            patch: |-
+              - op: add
+                path: /spec/template/spec/hostAliases
+                value:
+                  - ip: "192.168.67.12"
+                    hostnames:
+                      - "auth.${SECRET_DOMAIN}"

@@ -68,6 +68,8 @@ spec:
               path: mealie
             - key: ha_oidc_secret_digeset
               path: ha
+            - key: rustfs_oidc_secret_digest
+              path: rustfs
     configMap:
       telemetry:
         metrics:
@@ -143,7 +145,12 @@ spec:
       identity_providers:
         oidc:
           enabled: true
-          claims_policies: {}
+          claims_policies:
+            rustfs_id_token:
+              id_token:
+                - 'groups'
+                - 'email'
+                - 'preferred_username'
           jwks:
             - key:
                 path: '/secrets/authelia-oidc/jwk.RS256.pem'
@@ -197,6 +204,24 @@ spec:
               authorization_policy: one_factor # TODO: Change after correct 2nd factor setup done
               redirect_uris:
                 - https://ha.${SECRET_DOMAIN}/auth/oidc/callback
+              scopes:
+                - openid
+                - profile
+                - email
+                - groups
+              require_pkce: true
+              pkce_challenge_method: 'S256'
+              token_endpoint_auth_method: 'client_secret_post'
+              userinfo_signed_response_alg: 'none'
+            - client_id: rustfs-console
+              client_name: RustFS
+              client_secret:
+                path: '/secrets/authelia-oidc/rustfs'
+              public: false
+              authorization_policy: one_factor
+              claims_policy: rustfs_id_token
+              redirect_uris:
+                - https://s3-console.${SECRET_DOMAIN}/rustfs/admin/v3/oidc/callback/default
               scopes:
                 - openid
                 - profile
