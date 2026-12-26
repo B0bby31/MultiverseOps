@@ -70,6 +70,8 @@ spec:
               path: ha
             - key: rustfs_oidc_secret_digest
               path: rustfs
+            - key: zot_oidc_secret_digest
+              path: zot
     configMap:
       telemetry:
         metrics:
@@ -230,6 +232,22 @@ spec:
               require_pkce: true
               pkce_challenge_method: 'S256'
               token_endpoint_auth_method: 'client_secret_post'
+              userinfo_signed_response_alg: 'none'
+            - client_id: zot-registry
+              client_name: Zot Registry
+              client_secret:
+                path: '/secrets/authelia-oidc/zot'
+              public: false
+              authorization_policy: one_factor
+              redirect_uris:
+                - https://registry.${SECRET_DOMAIN}/zot/auth/callback/oidc
+              scopes:
+                - openid
+                - profile
+                - email
+                - groups
+              require_pkce: false
+              token_endpoint_auth_method: 'client_secret_basic'
               userinfo_signed_response_alg: 'none'
 
 

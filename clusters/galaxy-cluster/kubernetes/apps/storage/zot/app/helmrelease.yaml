@@ -1,0 +1,250 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: project-zot
+spec:
+  interval: 1h
+  url: https://zotregistry.dev/helm-charts
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: zot
+spec:
+  interval: 30m
+  timeout: 10m
+  chart:
+    spec:
+      chart: zot
+      version: 0.2.2
+      sourceRef:
+        kind: HelmRepository
+        name: project-zot
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    replicaCount: 1
+    image:
+      repository: ghcr.io/project-zot/zot
+      tag: "v2.1.24"
+      pullPolicy: IfNotPresent
+
+    # Override chart default NodePort.
+    service:
+      type: ClusterIP
+      port: 5000
+
+    # Local PVC holds Zot's BoltDB metadata/cache and on-demand sync downloadDir;
+    # OCI layers and manifests live in RustFS bucket zot-registry.
+    persistence: true
+    pvc:
+      create: true
+      accessModes: ["ReadWriteOnce"]
+      storage: 10Gi
+      storageClassName: openebs-hostpath
+
+    # Resolve auth.${SECRET_DOMAIN} to traefik-internal inside the cluster.
+    hostAliases:
+      - ip: "192.168.67.12"
+        hostnames:
+          - "auth.${SECRET_DOMAIN}"
+
+    env:
+      - name: AWS_ACCESS_KEY_ID
+        valueFrom:
+          secretKeyRef:
+            name: zot-secrets
+            key: AWS_ACCESS_KEY_ID
+      - name: AWS_SECRET_ACCESS_KEY
+        valueFrom:
+          secretKeyRef:
+            name: zot-secrets
+            key: AWS_SECRET_ACCESS_KEY
+
+    externalSecrets:
+      - secretName: "zot-secrets"
+        mountPath: "/secrets/zot"
+
+    mountConfig: true
+    mountSecret: false
+    config: {}
+    configFiles:
+      config.json: |-
+        {
+          "distSpecVersion": "1.1.1",
+          "storage": {
+            "rootDirectory": "/var/lib/registry",
+            "dedupe": true,
+            "remoteCache": false,
+            "gc": true,
+            "gcDelay": "1h",
+            "gcInterval": "24h",
+            "storageDriver": {
+              "name": "s3",
+              "rootdirectory": "/zot",
+              "region": "us-east-1",
+              "regionendpoint": "http://rustfs-svc.storage.svc.cluster.local:9000",
+              "bucket": "zot-registry",
+              "forcepathstyle": true,
+              "secure": false,
+              "skipverify": false
+            }
+          },
+          "http": {
+            "address": "0.0.0.0",
+            "port": "5000",
+            "externalUrl": "https://registry.${SECRET_DOMAIN}",
+            "realm": "zot",
+            "readTimeout": "15m",
+            "writeTimeout": "15m",
+            "compat": ["docker2s2"],
+            "auth": {
+              "failDelay": 5,
+              "apikey": true,
+              "secureSession": true,
+              "openid": {
+                "providers": {
+                  "oidc": {
+                    "name": "Authelia",
+                    "issuer": "https://auth.${SECRET_DOMAIN}",
+                    "credentialsFile": "/secrets/zot/oidc-credentials.json",
+                    "scopes": ["openid", "profile", "email", "groups"],
+                    "claimMapping": {
+                      "username": "preferred_username",
+                      "groups": "groups"
+                    }
+                  }
+                }
+              }
+            },
+            "accessControl": {
+              "metrics": {
+                "anonymousPolicy": ["read"]
+              },
+              "repositories": {
+                "**": {
+                  "anonymousPolicy": ["read"],
+                  "defaultPolicy": ["read"],
+                  "policies": [
+                    {
+                      "groups": ["pluto_admin"],
+                      "actions": ["read", "create", "update", "delete"]
+                    }
+                  ]
+                }
+              },
+              "adminPolicy": {
+                "groups": ["pluto_admin"],
+                "actions": ["read", "create", "update", "delete"]
+              }
+            }
+          },
+          "log": {
+            "level": "info"
+          },
+          "extensions": {
+            "ui": {
+              "enable": true
+            },
+            "search": {
+              "enable": true
+            },
+            "metrics": {
+              "enable": true,
+              "prometheus": {
+                "path": "/metrics"
+              }
+            },
+            "sync": {
+              "enable": true,
+              "downloadDir": "/var/lib/registry/sync",
+              "registries": [
+                {
+                  "urls": ["https://ghcr.io"],
+                  "onDemand": true,
+                  "tlsVerify": true,
+                  "maxRetries": 3,
+                  "retryDelay": "5s",
+                  "syncTimeout": "10m",
+                  "content": [
+                    {
+                      "prefix": "**",
+                      "destination": "/ghcr.io"
+                    }
+                  ]
+                },
+                {
+                  "urls": ["https://index.docker.io"],
+                  "onDemand": true,
+                  "tlsVerify": true,
+                  "maxRetries": 3,
+                  "retryDelay": "5s",
+                  "syncTimeout": "10m",
+                  "content": [
+                    {
+                      "prefix": "**",
+                      "destination": "/docker.io"
+                    }
+                  ]
+                },
+                {
+                  "urls": ["https://registry.k8s.io"],
+                  "onDemand": true,
+                  "tlsVerify": true,
+                  "maxRetries": 3,
+                  "retryDelay": "5s",
+                  "syncTimeout": "10m",
+                  "content": [
+                    {
+                      "prefix": "**",
+                      "destination": "/registry.k8s.io"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+
+    ingress:
+      enabled: true
+      className: traefik-internal
+      pathtype: Prefix
+      annotations:
+        kubernetes.io/tls-acme: "true"
+        cert-manager.io/cluster-issuer: letsencrypt-prod
+      hosts:
+        - host: registry.${SECRET_DOMAIN}
+          paths:
+            - path: /
+      tls:
+        - secretName: zot-tls
+          hosts:
+            - registry.${SECRET_DOMAIN}
+
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: "2"
+        memory: 2Gi
+
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+        interval: "30s"
+        path: "/metrics"
+        basicAuth: null
+
+    test:
+      enabled: false
