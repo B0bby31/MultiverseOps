@@ -24,6 +24,7 @@ customDNS:
     tars-dev.de.plutode.com: 192.168.67.12
     s3.de.plutode.com: 192.168.67.12
     s3-console.de.plutode.com: 192.168.67.12
+    registry.de.plutode.com: 192.168.67.12
     grafana.de.plutode.com: 192.168.67.12
     alertmanager.de.plutode.com: 192.168.67.12
     prometheus.de.plutode.com: 192.168.67.12
