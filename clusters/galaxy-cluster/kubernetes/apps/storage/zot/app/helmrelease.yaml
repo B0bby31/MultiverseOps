@@ -110,6 +110,9 @@ spec:
               "failDelay": 5,
               "apikey": true,
               "secureSession": true,
+              "htpasswd": {
+                "path": "/secrets/zot/htpasswd"
+              },
               "openid": {
                 "providers": {
                   "oidc": {
@@ -130,6 +133,20 @@ spec:
                 "anonymousPolicy": ["read"]
               },
               "repositories": {
+                "tars/**": {
+                  "anonymousPolicy": ["read"],
+                  "defaultPolicy": ["read"],
+                  "policies": [
+                    {
+                      "users": ["tars-builder"],
+                      "actions": ["read", "create", "update"]
+                    },
+                    {
+                      "groups": ["pluto_admin"],
+                      "actions": ["read", "create", "update", "delete"]
+                    }
+                  ]
+                },
                 "**": {
                   "anonymousPolicy": ["read"],
                   "defaultPolicy": ["read"],
