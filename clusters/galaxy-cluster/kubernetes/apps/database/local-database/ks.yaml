@@ -18,7 +18,10 @@ spec:
   dependsOn:
     - name: cnpg
       namespace: cnpg-system
+    - name: plugin-barman-cloud
+      namespace: cnpg-system
     - name: local-database-users
+    - name: local-database-backups
   wait: true
   interval: 30m
   retryInterval: 1m
@@ -43,6 +46,34 @@ spec:
   dependsOn:
     - name: external-secrets-store
       namespace: external-secrets
+  wait: true
+  interval: 30m
+  retryInterval: 1m
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: &app local-database-backups
+  namespace: &namespace database
+spec:
+  targetNamespace: *namespace
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  path: ./clusters/galaxy-cluster/kubernetes/apps/database/local-database/backups
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  dependsOn:
+    - name: external-secrets-store
+      namespace: external-secrets
+    - name: plugin-barman-cloud
+      namespace: cnpg-system
+    - name: rustfs
+      namespace: storage
   wait: true
   interval: 30m
   retryInterval: 1m

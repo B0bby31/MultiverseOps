@@ -41,3 +41,20 @@ spec:
       affinity:
         podAntiAffinityType: preferred
         topologyKey: kubernetes.io/hostname
+    backups:
+      enabled: true
+      target: "prefer-standby"
+      method: plugin
+      pluginConfiguration:
+        name: barman-cloud.cloudnative-pg.io
+      objectStore:
+        create: false
+      secret:
+        create: false
+      scheduledBackups:
+        - name: daily-backup
+          schedule: "0 0 3 * * *"
+          backupOwnerReference: self
+          method: plugin
+          pluginConfiguration:
+            name: barman-cloud.cloudnative-pg.io
